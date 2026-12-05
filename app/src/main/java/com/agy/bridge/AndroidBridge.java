@@ -502,4 +502,46 @@ public final class AndroidBridge {
         }
         return new String(encoded);
     }
+
+    @JavascriptInterface
+    public boolean byokWriteActive(String json) {
+        try {
+            return com.agy.byok.ByokStore.writeActive(appContext, json);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    @JavascriptInterface
+    public void byokClearActive() {
+        try {
+            com.agy.byok.ByokStore.clearActive(appContext);
+        } catch (Exception ignored) {
+        }
+    }
+
+    @JavascriptInterface
+    public boolean byokHasActive() {
+        try {
+            return com.agy.byok.ByokStore.hasActive(appContext);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    @JavascriptInterface
+    public void byokRestartEngine(String token) {
+        if (!matchesNativeBridgeToken(token)) {
+            return;
+        }
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) {
+            act.runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    act.restartCoreForAccountSwitch();
+                }
+            });
+        }
+    }
 }

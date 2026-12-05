@@ -153,6 +153,10 @@ public final class CoreEnvironment {
         // RuntimeManager.coreCommand() already preloads it into language_server via the
         // glibc loader's CLI argument: --preload <path>/liblse_compat.so.
         env.remove("LD_PRELOAD");
+
+        // BYOK (custom AI providers): export AGY_LLM_GATEWAY_* pointing at
+        // the in-process loopback GatewayProxy when a provider is active.
+        com.agy.byok.ByokStore.applyToEnvironment(appCtx, env);
     }
 
     private static void applyGoMemoryTuning(Context context, Map<String, String> env) {

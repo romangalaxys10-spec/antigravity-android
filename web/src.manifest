@@ -77,3 +77,9 @@ src/patches/project_delete_folder/install.js
 
 bundle iife patches/voice_overlay.js
 src/patches/voice_overlay/install.js
+
+bundle iife patches/byok.js
+src/patches/byok/bundle.js
+
+bundle iife patches/harness_features.js
+src/patches/harness_features/install.js

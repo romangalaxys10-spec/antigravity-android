@@ -93,9 +93,29 @@ bash build.sh
 # Build release APK with region bypass (dist/antigravity-region-bypass.apk):
 bash build.sh --region-bypass
 
+# Build Apple Silicon Mac.apk edition (dist/antigravity-mac.apk):
+bash build.sh --mac
+
 # Run all test suites:
 bash test_all_modules.sh
 ```
+
+---
+
+### Fork Enhancements & Feature Comparison
+
+This fork extends upstream `antigravity-android` with BYOK multi-provider routing, Generative UI, agentic harness tools, Jarvis voice integration, and dual Android + Apple Silicon (`Mac.apk`) builds:
+
+| Capability | Upstream `antigravity-android` | OpenCode / ZCode / DeepSeek Harness | **This Fork (`romangalaxys10-spec/antigravity-android`)** |
+|---|---|---|---|
+| **Native Antigravity Models** | Yes (Gemini / Claude) | No (BYOK / external only) | **Yes** — native selector untouched + `✦ Native` / `⚡ BYOK` one-tap toggle |
+| **BYOK Providers & Presets** | No | 34–43 presets per repo | **60 Presets** merged from OpenCode, ZCode, DeepSeek Harness (`pi-ai`), Ollama, LM Studio & `free-gemini-api` (Gemini 4) |
+| **In-Process Gateway Proxy** | No | Node/TS/Go | **Yes (`com.agy.byok`)** — OpenAI, Anthropic & Gemini wire/SSE translation + `/models` auto-fetch + instant BYOK-to-BYOK switching |
+| **Dedicated BYOK Model Picker** | No | Integrated | **Yes (`Models` pill)** — clean touch-safe picker separate from the native model sheet |
+| **Generative UI Live Preview** | No | `::visualize` / Cordis | **Yes** — inline sandboxed `iframe` preview (`▶ Run Live Preview` / `⛶ Expand`) for `html_app`, `html`, and `svg` |
+| **Slash-Command & Skills Picker** | No | `/` & `$` triggers | **Yes** — `/` & `$` quick-picker (`/goal`, `/swarm`, `/plan`, `/boost`, `/grill-me`, `/teamwork`, `/compact`, `/schedule`, `/learn`, `/tdd`, `/review`, `/debug`) |
+| **Antigravity+ Hub (`Hub` pill)** | Settings only | Tabbed managers | **Yes** — unified **MCPs**, **Skills**, **Plugins**, and **Jarvis** voice assistant (`🎙️ Speak to Jarvis`) |
+| **Apple Silicon macOS (`Mac.apk`)** | Android only | Desktop Electron/TUI | **Yes (`--mac`)** — builds both `dist/antigravity.apk` (phone) and `dist/antigravity-mac.apk` (`Mac.apk`) |
 
 ---
 

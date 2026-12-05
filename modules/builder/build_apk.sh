@@ -21,6 +21,7 @@ export LC_ALL=C.UTF-8
 
 export FAST_BUILD=0
 export DEV_MODE=0
+export MAC_APK=0
 export NO_BYPASS="${NO_BYPASS:-1}"
 if [ "${REGION_BYPASS:-0}" = "1" ] || [ "${BYPASS:-0}" = "1" ]; then export NO_BYPASS=0; fi
 if [ "${SKIP_GATES:-0}" = "1" ]; then export NO_BYPASS=1; fi
@@ -35,6 +36,10 @@ while [ $# -gt 0 ]; do
             ;;
         --dev|-d)
             export DEV_MODE=1
+            shift
+            ;;
+        --mac)
+            export MAC_APK=1
             shift
             ;;
         --bypass|--region-bypass)
@@ -65,6 +70,9 @@ BASE_PREFIX="${CUSTOM_PREFIX:-antigravity}"
 if [ -n "$CUSTOM_OUT" ]; then
     OUT_APK="$CUSTOM_OUT"
     EDITION_LABEL="CUSTOM OUTPUT ($OUT_APK)"
+elif [ "$MAC_APK" = "1" ]; then
+    OUT_APK="$DIST_DIR/${BASE_PREFIX}-mac.apk"
+    EDITION_LABEL="MAC.APK EDITION (com.agy, port 45157, Apple Silicon Mac.apk)"
 elif [ "$DEV_MODE" = "1" ]; then
     if [ "$NO_BYPASS" = "0" ]; then
         OUT_APK="$DIST_DIR/${BASE_PREFIX}-dev-region-bypass.apk"
