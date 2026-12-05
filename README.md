@@ -104,6 +104,12 @@ bash test_all_modules.sh
 
 ### Fork Enhancements & Feature Comparison
 
+[![Try ZCode](https://img.shields.io/badge/Try%20ZCode-free%20invite-0969da?style=flat-square)](https://zcode.z.ai/invite/ALWM9JUA)
+[![Z.ai Coding Plan](https://img.shields.io/badge/Z.ai-Coding%20Plan%20discount-blueviolet?style=flat-square)](https://z.ai/subscribe?ic=R0K78RJKNW)
+
+- **Try ZCode (Free Invite)**: [`https://zcode.z.ai/invite/ALWM9JUA`](https://zcode.z.ai/invite/ALWM9JUA) (Invite code: `ALWM9JUA`)
+- **Z.ai Coding Plan (Discount Referral)**: [`https://z.ai/subscribe?ic=R0K78RJKNW`](https://z.ai/subscribe?ic=R0K78RJKNW) (Invite code: `R0K78RJKNW`)
+
 This fork extends upstream `antigravity-android` with BYOK multi-provider routing, Generative UI, agentic harness tools, Jarvis voice integration, and dual Android + Apple Silicon (`Mac.apk`) builds:
 
 | Capability | Upstream `antigravity-android` | OpenCode / ZCode / DeepSeek Harness | **This Fork (`romangalaxys10-spec/antigravity-android`)** |
