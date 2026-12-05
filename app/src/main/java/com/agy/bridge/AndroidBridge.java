@@ -544,4 +544,50 @@ public final class AndroidBridge {
             });
         }
     }
+
+    private void initJarvis() {
+        MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        WebView wv = act != null ? act.getWebView() : null;
+        com.agy.jarvis.JarvisManager.get().init(appContext, wv);
+    }
+
+    @JavascriptInterface
+    public boolean jarvisIsAvailable() {
+        initJarvis();
+        return com.agy.jarvis.JarvisManager.get().isAvailable();
+    }
+
+    @JavascriptInterface
+    public void jarvisStartCall() {
+        initJarvis();
+        com.agy.jarvis.JarvisManager.get().startCall();
+    }
+
+    @JavascriptInterface
+    public void jarvisEndCall() {
+        initJarvis();
+        com.agy.jarvis.JarvisManager.get().endCall();
+    }
+
+    @JavascriptInterface
+    public void jarvisStartListening(boolean callMode) {
+        initJarvis();
+        com.agy.jarvis.JarvisManager.get().startListening(callMode);
+    }
+
+    @JavascriptInterface
+    public void jarvisStopListening() {
+        com.agy.jarvis.JarvisManager.get().stopListening();
+    }
+
+    @JavascriptInterface
+    public void jarvisSpeak(String text) {
+        initJarvis();
+        com.agy.jarvis.JarvisManager.get().speak(text);
+    }
+
+    @JavascriptInterface
+    public void jarvisStopSpeaking() {
+        com.agy.jarvis.JarvisManager.get().stopSpeaking();
+    }
 }

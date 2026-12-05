@@ -157,30 +157,46 @@
               el.dispatchEvent(new Event('input', { bubbles: true }));
             } else if (name === 'Jarvis') {
         var enabled = localStorage.getItem('ag_jarvis_enabled') === '1';
-        body.innerHTML = '<div style="margin-bottom:10px;color:' + c.muted + '">Jarvis hands-free voice assistant (from AntiGem) — controls Antigravity via voice &amp; <code>jarvis_mcp</code>.</div>' +
+        var hasNative = !!(window.Android && typeof window.Android.jarvisStartCall === 'function');
+        body.innerHTML = '<div style="margin-bottom:10px;color:' + c.muted + '">Jarvis hands-free voice assistant &amp; Call Mode (native Android SpeechRecognizer + TextToSpeech).</div>' +
           '<div style="padding:10px 12px;border:1px solid ' + c.border + ';border-radius:8px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">' +
-          '<div><strong>Jarvis Voice Assistant</strong><div style="font-size:11px;color:' + c.muted + '">' + (enabled ? 'Enabled (Ready)' : 'Off by default') + '</div></div>' +
+          '<div><strong>Jarvis Floating Orb</strong><div style="font-size:11px;color:' + c.muted + '">' + (enabled ? 'Enabled (Orb visible)' : 'Off by default') + '</div></div>' +
           '<button id="ag-jarvis-toggle" type="button" style="background:' + (enabled ? c.accent : c.surface) + ';color:' + (enabled ? '#fff' : c.text) + ';border:1px solid ' + c.border + ';border-radius:6px;padding:6px 12px;font-size:12px;cursor:pointer;">' + (enabled ? 'Turn Off' : 'Turn On') + '</button></div>' +
-          '<button id="ag-jarvis-mic" type="button" style="width:100%;background:' + c.accent + ';color:#fff;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:600;cursor:pointer;">🎙️ Speak to Jarvis</button>';
+          '<div style="display:flex;gap:8px;">' +
+          '<button id="ag-jarvis-call" type="button" style="flex:1;background:#16a34a;color:#fff;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:600;cursor:pointer;">📞 Start Jarvis Call</button>' +
+          '<button id="ag-jarvis-mic" type="button" style="flex:1;background:' + c.accent + ';color:#fff;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:600;cursor:pointer;">🎙️ Speak Once</button>' +
+          '</div>' +
+          (!hasNative ? '<div style="margin-top:8px;font-size:11px;color:' + c.muted + '">Native Speech bridge unavailable; falling back to Web Speech API.</div>' : '');
         var tBtn = document.getElementById('ag-jarvis-toggle');
         if (tBtn) tBtn.onclick = function () {
           localStorage.setItem('ag_jarvis_enabled', enabled ? '0' : '1');
+          renderJarvisOrb();
           renderTab('Jarvis');
+        };
+        var cBtn = document.getElementById('ag-jarvis-call');
+        if (cBtn) cBtn.onclick = function () {
+          localStorage.setItem('ag_jarvis_enabled', '1');
+          renderJarvisOrb();
+          if (hasNative) window.Android.jarvisStartCall();
+          overlay.remove();
         };
         var mBtn = document.getElementById('ag-jarvis-mic');
         if (mBtn) mBtn.onclick = function () {
+          if (hasNative) {
+            window.Android.jarvisStartListening(false);
+            overlay.remove();
+            return;
+          }
           var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-          if (!SR) { mBtn.textContent = 'SpeechRecognition not supported in this WebView'; return; }
+          if (!SR) { mBtn.textContent = 'SpeechRecognition not supported'; return; }
           var rec = new SR();
           rec.lang = 'en-US';
           mBtn.textContent = 'Listening...';
           rec.onresult = function (ev) {
-            var txt = ev.results[0][0].transcript;
-            var ta = document.querySelector('textarea');
-            if (ta) { ta.value = txt; ta.dispatchEvent(new Event('input', { bubbles: true })); }
+            submitToComposer(ev.results[0][0].transcript, false);
             overlay.remove();
           };
-          rec.onerror = function () { mBtn.textContent = '🎙️ Speak to Jarvis'; };
+          rec.onerror = function () { mBtn.textContent = '🎙️ Speak Once'; };
           rec.start();
         };
       } else {
@@ -273,30 +289,46 @@
         });
       } else if (name === 'Jarvis') {
         var enabled = localStorage.getItem('ag_jarvis_enabled') === '1';
-        body.innerHTML = '<div style="margin-bottom:10px;color:' + c.muted + '">Jarvis hands-free voice assistant (from AntiGem) — controls Antigravity via voice &amp; <code>jarvis_mcp</code>.</div>' +
+        var hasNative = !!(window.Android && typeof window.Android.jarvisStartCall === 'function');
+        body.innerHTML = '<div style="margin-bottom:10px;color:' + c.muted + '">Jarvis hands-free voice assistant &amp; Call Mode (native Android SpeechRecognizer + TextToSpeech).</div>' +
           '<div style="padding:10px 12px;border:1px solid ' + c.border + ';border-radius:8px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">' +
-          '<div><strong>Jarvis Voice Assistant</strong><div style="font-size:11px;color:' + c.muted + '">' + (enabled ? 'Enabled (Ready)' : 'Off by default') + '</div></div>' +
+          '<div><strong>Jarvis Floating Orb</strong><div style="font-size:11px;color:' + c.muted + '">' + (enabled ? 'Enabled (Orb visible)' : 'Off by default') + '</div></div>' +
           '<button id="ag-jarvis-toggle" type="button" style="background:' + (enabled ? c.accent : c.surface) + ';color:' + (enabled ? '#fff' : c.text) + ';border:1px solid ' + c.border + ';border-radius:6px;padding:6px 12px;font-size:12px;cursor:pointer;">' + (enabled ? 'Turn Off' : 'Turn On') + '</button></div>' +
-          '<button id="ag-jarvis-mic" type="button" style="width:100%;background:' + c.accent + ';color:#fff;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:600;cursor:pointer;">🎙️ Speak to Jarvis</button>';
+          '<div style="display:flex;gap:8px;">' +
+          '<button id="ag-jarvis-call" type="button" style="flex:1;background:#16a34a;color:#fff;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:600;cursor:pointer;">📞 Start Jarvis Call</button>' +
+          '<button id="ag-jarvis-mic" type="button" style="flex:1;background:' + c.accent + ';color:#fff;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:600;cursor:pointer;">🎙️ Speak Once</button>' +
+          '</div>' +
+          (!hasNative ? '<div style="margin-top:8px;font-size:11px;color:' + c.muted + '">Native Speech bridge unavailable; falling back to Web Speech API.</div>' : '');
         var tBtn = document.getElementById('ag-jarvis-toggle');
         if (tBtn) tBtn.onclick = function () {
           localStorage.setItem('ag_jarvis_enabled', enabled ? '0' : '1');
+          renderJarvisOrb();
           renderTab('Jarvis');
+        };
+        var cBtn = document.getElementById('ag-jarvis-call');
+        if (cBtn) cBtn.onclick = function () {
+          localStorage.setItem('ag_jarvis_enabled', '1');
+          renderJarvisOrb();
+          if (hasNative) window.Android.jarvisStartCall();
+          overlay.remove();
         };
         var mBtn = document.getElementById('ag-jarvis-mic');
         if (mBtn) mBtn.onclick = function () {
+          if (hasNative) {
+            window.Android.jarvisStartListening(false);
+            overlay.remove();
+            return;
+          }
           var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-          if (!SR) { mBtn.textContent = 'SpeechRecognition not supported in this WebView'; return; }
+          if (!SR) { mBtn.textContent = 'SpeechRecognition not supported'; return; }
           var rec = new SR();
           rec.lang = 'en-US';
           mBtn.textContent = 'Listening...';
           rec.onresult = function (ev) {
-            var txt = ev.results[0][0].transcript;
-            var ta = document.querySelector('textarea');
-            if (ta) { ta.value = txt; ta.dispatchEvent(new Event('input', { bubbles: true })); }
+            submitToComposer(ev.results[0][0].transcript, false);
             overlay.remove();
           };
-          rec.onerror = function () { mBtn.textContent = '🎙️ Speak to Jarvis'; };
+          rec.onerror = function () { mBtn.textContent = '🎙️ Speak Once'; };
           rec.start();
         };
       } else {
@@ -339,10 +371,127 @@
     trigger.parentElement.insertBefore(btn, trigger.nextSibling);
   }
 
+  var jarvisCallActive = false;
+  var jarvisPendingSpeak = false;
+  var jarvisLastReplyHash = '';
+
+  function submitToComposer(text, speakReply) {
+    if (!text || !text.trim()) return;
+    var ta = document.querySelector('textarea');
+    if (!ta) return;
+    var nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value');
+    if (nativeSetter && nativeSetter.set) {
+      nativeSetter.set.call(ta, text);
+    } else {
+      ta.value = text;
+    }
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+    jarvisPendingSpeak = !!speakReply;
+    setTimeout(function () {
+      var sendBtn = document.querySelector('button[type="submit"], button[aria-label*="Send"], button[title*="Send"]');
+      if (sendBtn && !sendBtn.disabled) {
+        sendBtn.click();
+      } else {
+        ta.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
+      }
+      if (jarvisPendingSpeak) watchForReplyAndSpeak();
+    }, 120);
+  }
+
+  function watchForReplyAndSpeak() {
+    var lastText = '';
+    var stableTicks = 0;
+    var timer = setInterval(function () {
+      if (!jarvisPendingSpeak) { clearInterval(timer); return; }
+      var msgs = document.querySelectorAll('[data-message-author-role="assistant"], .prose, article');
+      if (!msgs.length) return;
+      var latest = msgs[msgs.length - 1];
+      var txt = (latest.innerText || latest.textContent || '').trim();
+      if (!txt || txt === jarvisLastReplyHash) return;
+      if (txt === lastText) {
+        stableTicks++;
+        if (stableTicks >= 3) {
+          clearInterval(timer);
+          jarvisPendingSpeak = false;
+          jarvisLastReplyHash = txt;
+          if (window.Android && typeof window.Android.jarvisSpeak === 'function') {
+            window.Android.jarvisSpeak(txt.slice(0, 1200));
+          }
+        }
+      } else {
+        lastText = txt;
+        stableTicks = 0;
+      }
+    }, 450);
+  }
+
+  function renderJarvisOrb() {
+    var existing = document.getElementById('ag-jarvis-orb');
+    var enabled = localStorage.getItem('ag_jarvis_enabled') === '1' || jarvisCallActive;
+    if (!enabled) { if (existing) existing.remove(); return; }
+    if (existing) return;
+    var c = palette();
+    var box = document.createElement('div');
+    box.id = 'ag-jarvis-orb';
+    box.style.cssText = 'position:fixed;right:14px;bottom:92px;z-index:99995;display:flex;align-items:center;gap:6px;background:' + c.bg + ';color:' + c.text + ';border:1px solid ' + c.accent + ';border-radius:999px;padding:5px 10px;box-shadow:0 8px 24px rgba(0,0,0,0.32);font-size:11px;font-weight:600;';
+
+    var statusBtn = document.createElement('button');
+    statusBtn.id = 'ag-jarvis-orb-btn';
+    statusBtn.type = 'button';
+    statusBtn.textContent = '✦ Jarvis';
+    statusBtn.style.cssText = 'background:transparent;border:none;color:' + c.text + ';cursor:pointer;font-size:11px;font-weight:600;padding:2px 4px;';
+    statusBtn.onclick = function () {
+      if (window.Android && typeof window.Android.jarvisStartListening === 'function') {
+        window.Android.jarvisStartListening(jarvisCallActive);
+      }
+    };
+
+    var callBtn = document.createElement('button');
+    callBtn.id = 'ag-jarvis-orb-call';
+    callBtn.type = 'button';
+    callBtn.textContent = jarvisCallActive ? '✕ End' : '📞 Call';
+    callBtn.style.cssText = 'background:' + (jarvisCallActive ? '#dc2626' : '#16a34a') + ';color:#fff;border:none;border-radius:999px;padding:3px 8px;font-size:10.5px;cursor:pointer;';
+    callBtn.onclick = function () {
+      if (window.Android) {
+        if (jarvisCallActive && typeof window.Android.jarvisEndCall === 'function') {
+          window.Android.jarvisEndCall();
+        } else if (!jarvisCallActive && typeof window.Android.jarvisStartCall === 'function') {
+          window.Android.jarvisStartCall();
+        }
+      }
+    };
+
+    box.appendChild(statusBtn);
+    box.appendChild(callBtn);
+    document.body.appendChild(box);
+  }
+
+  window.__AG_JARVIS_EVENT__ = function (ev) {
+    if (!ev) return;
+    jarvisCallActive = !!ev.callActive;
+    renderJarvisOrb();
+    var sb = document.getElementById('ag-jarvis-orb-btn');
+    var cb = document.getElementById('ag-jarvis-orb-call');
+    if (cb) {
+      cb.textContent = jarvisCallActive ? '✕ End' : '📞 Call';
+      cb.style.background = jarvisCallActive ? '#dc2626' : '#16a34a';
+    }
+    if (sb) {
+      if (ev.state === 'listening') sb.textContent = '🎙️ Listening...';
+      else if (ev.state === 'thinking') sb.textContent = '⏳ Thinking...';
+      else if (ev.state === 'speaking') sb.textContent = '🔊 Speaking...';
+      else sb.textContent = jarvisCallActive ? '✦ In Call' : '✦ Jarvis';
+    }
+    if (ev.state === 'transcript' && ev.payload) {
+      submitToComposer(ev.payload, true);
+    }
+  };
+
   function start() {
     enhanceCodeBlocks();
     installSlashPicker();
     injectHubChip();
+    renderJarvisOrb();
     if (window.MutationObserver && document.body) {
       var obs = new MutationObserver(function () {
         enhanceCodeBlocks();
