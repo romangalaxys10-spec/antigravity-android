@@ -1,7 +1,11 @@
 package com.agy.jarvis;
 
+import android.Manifest;
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -20,7 +24,7 @@ import java.util.UUID;
 
 /**
  * End-to-end native Android Jarvis voice & continuous Call Mode manager.
- * Bridges Android SpeechRecognizer + TextToSpeech to the WebView UI.
+ * Handles runtime RECORD_AUDIO permission, SpeechRecognizer, and TextToSpeech.
  */
 public final class JarvisManager {
 
@@ -32,22 +36,19 @@ public final class JarvisManager {
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private Context appContext;
+    private Activity hostActivity;
     private WebView webView;
     private SpeechRecognizer recognizer;
     private TextToSpeech tts;
-    private boolean ttsReady = false;
+    private volatile boolean ttsReady = false;
     private volatile boolean callActive = false;
-    private volatile boolean listening = false;
 
     private JarvisManager() {}
 
-    public synchronized void init(Context ctx, WebView wv) {
-        if (ctx != null) {
-            this.appContext = ctx.getApplicationContext();
-        }
-        if (wv != null) {
-            this.webView = wv;
-        }
+    public synchronized void init(Context ctx, Activity act, WebView wv) {
+        if (ctx != null) this.appContext = ctx.getApplicationContext();
+        if (act != null) this.hostActivity = act;
+        if (wv != null) this.webView = wv;
         if (tts == null && appContext != null) {
             tts = new TextToSpeech(appContext, new TextToSpeech.OnInitListener() {
                 @Override
@@ -70,13 +71,21 @@ public final class JarvisManager {
                                         public void run() {
                                             if (callActive) startListeningInternal();
                                         }
-                                    }, 350);
+                                    }, 300);
                                 }
                             }
 
                             @Override
                             public void onError(String utteranceId) {
                                 emit(callActive ? "call_idle" : "idle", "");
+                                if (callActive) {
+                                    mainHandler.postDelayed(new Runnable() {
+                                        @Override
+                                        public void run() {
+                                            if (callActive) startListeningInternal();
+                                        }
+                                    }, 300);
+                                }
                             }
                         });
                     }
@@ -89,10 +98,28 @@ public final class JarvisManager {
         return appContext != null && SpeechRecognizer.isRecognitionAvailable(appContext);
     }
 
+    private boolean ensureMicPermission() {
+        if (appContext == null) return false;
+        if (Build.VERSION.SDK_INT < 23) return true;
+        if (appContext.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            return true;
+        }
+        if (hostActivity != null) {
+            hostActivity.requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 45159);
+        }
+        emit("error", "Mic permission required — please allow and tap again");
+        return false;
+    }
+
     public void startCall() {
         callActive = true;
         emit("call_started", "");
-        speak("Jarvis call connected. How can I help?");
+        if (!ensureMicPermission()) return;
+        if (ttsReady) {
+            speak("Jarvis connected.");
+        } else {
+            startListening(true);
+        }
     }
 
     public void endCall() {
@@ -114,8 +141,9 @@ public final class JarvisManager {
 
     private void startListeningInternal() {
         if (appContext == null) return;
+        if (!ensureMicPermission()) return;
         if (!SpeechRecognizer.isRecognitionAvailable(appContext)) {
-            emit("error", "SpeechRecognizer unavailable on this device");
+            emit("error", "SpeechRecognizer unavailable");
             return;
         }
         stopSpeaking();
@@ -126,19 +154,20 @@ public final class JarvisManager {
         recognizer = SpeechRecognizer.createSpeechRecognizer(appContext);
         recognizer.setRecognitionListener(new RecognitionListener() {
             @Override public void onReadyForSpeech(Bundle params) {
-                listening = true;
                 emit("listening", "");
             }
             @Override public void onBeginningOfSpeech() {}
             @Override public void onRmsChanged(float rmsdB) {}
             @Override public void onBufferReceived(byte[] buffer) {}
             @Override public void onEndOfSpeech() {
-                listening = false;
                 emit("thinking", "");
             }
             @Override public void onError(int error) {
-                listening = false;
-                emit("error", "Speech error code: " + error);
+                String msg = "Speech error " + error;
+                if (error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) msg = "Mic permission denied";
+                else if (error == SpeechRecognizer.ERROR_NO_MATCH) msg = "Didn't catch that";
+                else if (error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) msg = "No speech detected";
+                emit("error", msg);
                 if (callActive && (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT)) {
                     mainHandler.postDelayed(new Runnable() {
                         @Override
@@ -149,7 +178,6 @@ public final class JarvisManager {
                 }
             }
             @Override public void onResults(Bundle results) {
-                listening = false;
                 ArrayList<String> matches = results != null
                         ? results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                         : null;
@@ -172,7 +200,6 @@ public final class JarvisManager {
     }
 
     public void stopListening() {
-        listening = false;
         mainHandler.post(new Runnable() {
             @Override
             public void run() {
@@ -193,6 +220,7 @@ public final class JarvisManager {
                     tts.speak(text, TextToSpeech.QUEUE_FLUSH, params, UUID.randomUUID().toString());
                 } else {
                     emit(callActive ? "call_idle" : "idle", "");
+                    if (callActive) startListeningInternal();
                 }
             }
         });

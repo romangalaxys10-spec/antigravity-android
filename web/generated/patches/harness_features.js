@@ -497,6 +497,7 @@
       if (ev.state === 'listening') sb.textContent = '🎙️ Listening...';
       else if (ev.state === 'thinking') sb.textContent = '⏳ Thinking...';
       else if (ev.state === 'speaking') sb.textContent = '🔊 Speaking...';
+      else if (ev.state === 'error') sb.textContent = '⚠️ ' + (ev.payload || 'Error');
       else sb.textContent = jarvisCallActive ? '✦ In Call' : '✦ Jarvis';
     }
     if (ev.state === 'transcript' && ev.payload) {

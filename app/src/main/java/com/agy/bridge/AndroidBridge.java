@@ -548,7 +548,7 @@ public final class AndroidBridge {
     private void initJarvis() {
         MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
         WebView wv = act != null ? act.getWebView() : null;
-        com.agy.jarvis.JarvisManager.get().init(appContext, wv);
+        com.agy.jarvis.JarvisManager.get().init(appContext, act, wv);
     }
 
     @JavascriptInterface
