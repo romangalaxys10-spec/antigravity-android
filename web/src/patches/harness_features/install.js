@@ -433,7 +433,24 @@
     var c = palette();
     var box = document.createElement('div');
     box.id = 'ag-jarvis-orb';
-    box.style.cssText = 'position:fixed;right:14px;bottom:92px;z-index:99995;display:flex;align-items:center;gap:6px;background:' + c.bg + ';color:' + c.text + ';border:1px solid ' + c.accent + ';border-radius:999px;padding:5px 10px;box-shadow:0 8px 24px rgba(0,0,0,0.32);font-size:11px;font-weight:600;';
+    box.style.cssText = 'position:fixed;right:12px;top:58px;z-index:99995;display:flex;align-items:center;gap:6px;background:' + c.bg + ';color:' + c.text + ';border:1px solid ' + c.accent + ';border-radius:999px;padding:4px 9px;box-shadow:0 6px 20px rgba(0,0,0,0.28);font-size:11px;font-weight:600;touch-action:none;';
+    var dragStartX = 0, dragStartY = 0, origRight = 12, origTop = 58;
+    box.addEventListener('touchstart', function (e) {
+      if (e.touches && e.touches[0]) {
+        dragStartX = e.touches[0].clientX;
+        dragStartY = e.touches[0].clientY;
+        origRight = parseFloat(box.style.right) || 12;
+        origTop = parseFloat(box.style.top) || 58;
+      }
+    }, { passive: true });
+    box.addEventListener('touchmove', function (e) {
+      if (e.touches && e.touches[0]) {
+        var dx = dragStartX - e.touches[0].clientX;
+        var dy = e.touches[0].clientY - dragStartY;
+        box.style.right = Math.max(6, origRight + dx) + 'px';
+        box.style.top = Math.max(6, origTop + dy) + 'px';
+      }
+    }, { passive: true });
 
     var statusBtn = document.createElement('button');
     statusBtn.id = 'ag-jarvis-orb-btn';
